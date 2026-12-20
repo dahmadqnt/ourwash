@@ -104,12 +104,27 @@
       const [rush, setRush] = useState(false);
       const [paymentMethod, setPaymentMethod] = useState("balance");
 
-      useEffect(() => {
-        fetch("/api/laundromats").then(r => r.json()).then(data => {
-          setLaundromats(data);
-          if (data.length) setSelectedLaundromat(data[0]);
-        });
-      }, []);
+      const loadLaundromats = () => {
+  fetch("/api/laundromats")
+    .then(r => (r.ok ? r.json() : []))
+    .then(data => {
+      if (Array.isArray(data) && data.length > 0) {
+        setLaundromats(data);
+        setSelectedLaundromat(prev => prev || data[0]);
+      }
+    })
+    .catch(() => {});
+};
+
+useEffect(() => {
+  loadLaundromats();
+}, []);
+
+useEffect(() => {
+  if (screen === "step4" && laundromats.length === 0) {
+    loadLaundromats();
+  }
+}, [screen]);
 
       const refreshOrders = (uid) => {
         fetch(`/api/user/${uid}/orders`).then(r => r.json()).then(setOrders);
